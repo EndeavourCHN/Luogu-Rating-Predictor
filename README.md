@@ -2,7 +2,7 @@
 
 **本项目受 Codeforces rating 预测项目 https://github.com/Patchouli-7/Patchouli-7.github.io 启发，借用了其预测公式。**
 
-一个洛谷 -> Codeforces Rating预测小网页。旨在通过统计用户在洛谷的做题情况，预测其 Codeforces Rating 。
+一个洛谷 → Codeforces Rating预测小网页。旨在通过统计用户在洛谷的做题情况，预测其 Codeforces Rating 。
 
 ## 预测思路
 
@@ -94,22 +94,48 @@ R \;+=\; K \cdot (1 - expected) \cdot base_w \cdot scale
 
 ## 使用方法
 
-1. 打开洛谷个人主页，网址形式应当如下：
+- 访问已部署的 [GitHub Pages](https://endeavourchn.github.io/Luogu-Rating-Predictor)
+- 输入洛谷 uid
+- 点击查询，自动预测 Codeforces rating
 
-   ```
-   https://www.luogu.com.cn/user/uid
-   ```
+## 部署说明
 
-   其中 `uid` 为用户编号。在最后加上 `?_contentOnly=1` ，回车，即访问如下网址：
+项目已配置 GitHub Actions 自动部署：
 
-   ```
-   https://www.luogu.com.cn/user/uid?_contentOnly=1
-   ```
+**第 1 步：在 GitHub 添加 Cloudflare 认证**
+1. Cloudflare → Settings → API Tokens → 生成 Token
+2. GitHub 仓库 Settings → Secrets and variables → Actions 添加两个 Secrets：
+   - `CLOUDFLARE_API_TOKEN`
+   - `CLOUDFLARE_ACCOUNT_ID`
 
-2. 右键保存该页面，得到 `uid.json` 文件。
+**第 2 步：Push 代码触发自动部署**
+1. GitHub Actions 自动部署 Worker
+2. 从 Actions 日志中复制 Worker URL
+3. 在 GitHub 仓库添加 Variable：`LUOGU_API_BASE = <Worker URL>`
+4. Push 到 main，页面自动发布
 
-3. 打开 `index.html` 或访问 https://endeavourchn.github.io/Luogu-Rating-Predictor/ (GitHub静态托管访问较慢，请视情况选择)，选择刚刚下载的`uid.json`文件，预测结果即刻呈现。
+完成后访问 [GitHub Pages](https://endeavourchn.github.io/Luogu-Rating-Predictor) 即可使用。
+
+## 技术架构
+
+| 组件 | 技术 | 部署位置 |
+|------|------|---------|
+| 前端 | HTML + JavaScript | GitHub Pages |
+| 后端 | Cloudflare Worker | Cloudflare 全球 CDN |
+| 数据抓取 | 洛谷公开 API | Worker 代理 |
+| 配置管理 | JSON + GitHub Actions | Pages 工作流自动生成 |
+
+## 常见问题
+
+**Q：为什么要部署 Worker？**  
+A：洛谷有 CORS 限制，浏览器无法直接跨域请求。Worker 作为代理解决这个问题。
+
+**Q：用户数据会被保存吗？**  
+A：不会。所有查询都是一次性的，Worker 不存储任何用户数据。
+
+**Q：目标用户隐私保护了怎么办？**  
+A：洛谷支持隐藏练习记录。此时查询会失败，无法预测。
 
 ## 贡献
 
-若有建议与想法，欢迎提交 Pull Request 或是创建 Issues！
+若有建议与想法，欢迎提交 PR 或是创建 Issues！

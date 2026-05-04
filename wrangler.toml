@@ -1,0 +1,6 @@
+name = "luogu-rating-predictor-api"
+main = "worker.js"
+compatibility_date = "2026-05-04"
+
+[vars]
+# 留空；前端页面默认会请求同源 /api/luogu

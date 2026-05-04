@@ -4,16 +4,201 @@
   <meta charset="UTF-8">
   <title>洛谷 -> CF Rating 预测</title>
   <style>
-    body { font-family: sans-serif; background: #f8f9fa; text-align: center; }
-    #chart { width: 90%; height: 500px; margin: 20px auto; }
+    :root {
+      --bg: #f6f2ea;
+      --panel: rgba(255, 255, 255, 0.86);
+      --panel-border: rgba(67, 54, 39, 0.14);
+      --text: #2c2418;
+      --muted: #6f6251;
+      --accent: #ce5b2c;
+      --accent-2: #1f7a8c;
+      --shadow: 0 18px 50px rgba(62, 47, 28, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(206, 91, 44, 0.14), transparent 28%),
+        radial-gradient(circle at top right, rgba(31, 122, 140, 0.14), transparent 32%),
+        linear-gradient(180deg, #fbf7f1 0%, #f3ede4 100%);
+    }
+
+    .page {
+      width: min(1100px, calc(100% - 32px));
+      margin: 32px auto 40px;
+    }
+
+    .hero {
+      text-align: left;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(2rem, 4vw, 3rem);
+      letter-spacing: 0.02em;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      padding: 18px;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: end;
+    }
+
+    .control-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field label {
+      display: block;
+      margin: 0 0 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      text-align: left;
+    }
+
+    .field input[type="number"] {
+      width: 100%;
+      border: 1px solid rgba(67, 54, 39, 0.22);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--text);
+      padding: 12px 14px;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .field input[type="number"]::placeholder {
+      color: #9d8f80;
+    }
+
+    .field input:focus {
+      border-color: rgba(206, 91, 44, 0.72);
+      box-shadow: 0 0 0 4px rgba(206, 91, 44, 0.12);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-start;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+
+    .primary {
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), #e37a42);
+      box-shadow: 0 10px 22px rgba(206, 91, 44, 0.25);
+    }
+
+    .secondary {
+      color: var(--text);
+      background: linear-gradient(135deg, #f6efe6, #ffffff);
+      border: 1px solid rgba(67, 54, 39, 0.14);
+    }
+
+    #status {
+      min-height: 1.5em;
+      color: var(--muted);
+      text-align: left;
+    }
+
+    #result {
+      text-align: left;
+    }
+
+    #chart {
+      width: 100%;
+      height: 500px;
+      margin-top: 14px;
+    }
+
+    .hint {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+      line-height: 1.6;
+    }
+
+    @media (min-width: 820px) {
+      .controls {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body>
-  <h1>洛谷 -> CF Rating 预测</h1>
-  <p>请选择从洛谷下载的 <code>user.json</code> 文件：</p>
-  <input type="file" id="file" accept=".json">
-  <div id="result"></div>
-  <div id="chart"></div>
+  <main class="page">
+    <section class="hero">
+      <h1>洛谷 -> CF Rating 预测</h1>
+      <p>输入 uid 后，程序会自动抓取洛谷公开练习记录并进行预测。</p>
+    </section>
+
+    <section class="panel controls">
+      <div class="field">
+        <label for="uid">输入 uid 在线查询</label>
+        <div class="control-row">
+          <input type="number" id="uid" inputmode="numeric" min="1" placeholder="例如 149656">
+          <button class="primary" id="query">查询</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="secondary" id="reset">清空结果</button>
+      </div>
+
+      <p class="hint">GitHub Pages 只能托管静态前端，查询依赖一个外部 API；如果页面已预先配置过，会自动使用。</p>
+    </section>
+
+    <section class="panel">
+      <div id="status"></div>
+      <div id="result"></div>
+      <div id="chart"></div>
+    </section>
+  </main>
 
   <script src="./js/echarts.min.js"></script>
   <script>
@@ -44,27 +229,117 @@
       7: 3200  // NOI/NOI+/CTSC
     };
 
-    document.getElementById("file").addEventListener("change", loadFile);
+    const uidInput = document.getElementById("uid");
+    const queryButton = document.getElementById("query");
+    const resetButton = document.getElementById("reset");
+    const resultBox = document.getElementById("result");
+    const statusBox = document.getElementById("status");
+    const chartBox = document.getElementById("chart");
+    let chartInstance = null;
 
-    function loadFile(event){
-      const file = event.target.files[0];
-      if(!file){ alert("请选择文件"); return; }
-      const reader = new FileReader();
-      reader.onload = function(){
-        try {
-          const json = JSON.parse(reader.result);
-          const user = json.currentData.user.name || "未知用户";
-          const problems = json.currentData.passedProblems || [];
-          if(problems.length === 0){
-            document.getElementById("result").innerText = "没有找到做题记录";
-            return;
+    const API_BASE_STORAGE_KEY = "luogu-rating-predictor-api-base";
+    const urlParams = new URLSearchParams(window.location.search);
+    const apiFromQuery = (urlParams.get("api") || "").trim();
+    const apiFromStorage = (localStorage.getItem(API_BASE_STORAGE_KEY) || "").trim();
+    let apiBase = apiFromQuery || apiFromStorage || "";
+    let apiBaseReady = false;
+    const apiBasePromise = initApiBase();
+
+    if (apiFromQuery) {
+      localStorage.setItem(API_BASE_STORAGE_KEY, apiFromQuery);
+    }
+
+    async function initApiBase() {
+      if (apiBase) {
+        apiBaseReady = true;
+        return;
+      }
+
+      try {
+        const response = await fetch("./config.json", { cache: "no-store" });
+        if (response.ok) {
+          const config = await response.json();
+          const configuredBase = (config.apiBase || "").trim();
+          if (configuredBase) {
+            apiBase = configuredBase;
+            localStorage.setItem(API_BASE_STORAGE_KEY, configuredBase);
           }
-          showResult(user, problems);
-        } catch(e){
-          document.getElementById("result").innerText = "解析文件失败: " + e;
         }
-      };
-      reader.readAsText(file);
+      } catch (error) {
+        // Ignore missing config on local development; the same-origin /api/luogu path still works there.
+      } finally {
+        apiBaseReady = true;
+      }
+    }
+
+    queryButton.addEventListener("click", loadUid);
+    resetButton.addEventListener("click", clearOutput);
+    uidInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        loadUid();
+      }
+    });
+
+    function clearOutput() {
+      resultBox.innerHTML = "";
+      statusBox.textContent = "";
+      if (chartInstance) {
+        chartInstance.dispose();
+        chartInstance = null;
+      }
+      chartBox.innerHTML = "";
+    }
+
+    function setStatus(message) {
+      statusBox.textContent = message;
+    }
+
+    async function ensureApiBaseReady() {
+      if (!apiBaseReady) {
+        await apiBasePromise;
+      }
+    }
+
+    async function getApiUrl(uid) {
+      await ensureApiBaseReady();
+      const base = apiBase;
+      if (!base) {
+        return `/api/luogu?uid=${encodeURIComponent(uid)}`;
+      }
+      const normalized = base.replace(/\/$/, "");
+      return `${normalized}/api/luogu?uid=${encodeURIComponent(uid)}`;
+    }
+
+    async function loadUid() {
+      const uid = uidInput.value.trim();
+      if (!uid) {
+        setStatus("请输入 uid");
+        return;
+      }
+
+      clearOutput();
+      setStatus(`正在查询 uid ${uid} ...`);
+
+      try {
+        const response = await fetch(await getApiUrl(uid));
+        if (!response.ok) {
+          throw new Error(`请求失败 (${response.status})`);
+        }
+
+        const payload = await response.json();
+        const { user, problems, privacy } = payload;
+
+        if (problems.length === 0) {
+          setStatus(privacy ? "该用户设置了完全隐私保护，无法查看练习记录" : "没有找到做题记录");
+          return;
+        }
+
+        setStatus(`已获取 ${user} 的练习记录，正在计算...`);
+        showResult(user, problems);
+        setStatus(`查询完成：${user}`);
+      } catch (error) {
+        setStatus(`查询失败: ${error.message || error}`);
+      }
     }
 
     function showResult(user, problems) {
@@ -107,15 +382,18 @@
       const adjusted = avgRating + 30 * Math.log(N + 1);
       const r_adjusted = Math.round(adjusted);
 
-      document.getElementById("result").innerHTML = `
-        <h3>${user}</h3>
-        <p>预测 CF Rating : <b>${R}</b></p>
-        <p>平均题目对应 CF Rating: ${avgRating.toFixed(0)}</p>
-        <p>总做题数: ${N}</p>
+      resultBox.innerHTML = `
+        <h3 style="margin: 0 0 10px; font-size: 1.35rem;">${user}</h3>
+        <p style="margin: 0 0 8px;">预测 CF Rating: <b>${R}</b></p>
+        <p style="margin: 0 0 8px;">平均题目对应 CF Rating: ${avgRating.toFixed(0)}</p>
+        <p style="margin: 0;">总做题数: ${N}</p>
       `;
 
-      const chart = echarts.init(document.getElementById("chart"));
-      chart.setOption({
+      if (chartInstance) {
+        chartInstance.dispose();
+      }
+      chartInstance = echarts.init(chartBox);
+      chartInstance.setOption({
         title: { text: "做题难度分布" },
         xAxis: {
           type: "category",
@@ -146,6 +424,9 @@
         }]
       });
     }
+
+    clearOutput();
+    setStatus("输入 uid 后点击查询即可开始分析。");
   </script>
 </body>
 </html>
